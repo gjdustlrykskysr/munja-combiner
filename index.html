@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>문자 결합기</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      margin-top: 50px;
+    }
+    input, textarea, button, select {
+      margin: 10px;
+      padding: 10px;
+      font-size: 1rem;
+    }
+    #output {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h2>🔐 문자 결합기</h2>
+  <div id="login">
+    <input type="password" id="pw" placeholder="비밀번호 입력" />
+    <button onclick="checkPW()">확인</button>
+  </div>
+
+  <div id="app" style="display:none;">
+    <select id="lang" onchange="changeLang()">
+      <option value="ko">한국어</option>
+      <option value="en">English</option>
+    </select><br/>
+
+    <input type="text" id="char" placeholder="문자 입력" />
+    <input type="number" id="count" placeholder="갯수 입력" />
+    <button onclick="generate()">결합</button>
+    <button onclick="copyResult()">복사</button>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const PASSWORD = "FjpjfHodHod254235";
+    const ZALGO = [
+      "\u0300", "\u0301", "\u0302", "\u0303", "\u0304", "\u0305",
+      "\u0306", "\u0307", "\u0308", "\u0309", "\u030A", "\u030B",
+      "\u030C", "\u030D", "\u030E", "\u030F", "\u0310", "\u0311",
+      "\u0312", "\u0313", "\u0314", "\u0315", "\u0316", "\u0317",
+      "\u0318", "\u0319", "\u031A", "\u031B", "\u031C", "\u031D",
+      "\u031E", "\u031F", "\u0320", "\u0321", "\u0322", "\u0323",
+      "\u0324", "\u0325", "\u0326", "\u0327", "\u0328", "\u0329",
+      "\u032A", "\u032B", "\u032C", "\u032D", "\u032E", "\u032F",
+      "\u0330", "\u0331", "\u0332", "\u0333", "\u0334", "\u0335",
+      "\u0336", "\u0337", "\u0338", "\u0339", "\u033A", "\u033B",
+      "\u033C", "\u033D", "\u033E", "\u033F"
+    ];
+
+    function checkPW() {
+      const pw = document.getElementById("pw").value;
+      if (pw === PASSWORD) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("app").style.display = "block";
+      } else {
+        alert("비밀번호가 틀렸습니다.");
+      }
+    }
+
+    function getRandomZalgo() {
+      return ZALGO[Math.floor(Math.random() * ZALGO.length)];
+    }
+
+    function generate() {
+      const char = document.getElementById("char").value;
+      const count = parseInt(document.getElementById("count").value);
+      if (!char || isNaN(count)) {
+        alert("문자와 갯수를 입력하세요!");
+        return;
+      }
+
+      let result = char;
+      for (let i = 0; i < count; i++) {
+        result += getRandomZalgo();
+      }
+      document.getElementById("output").innerText = result;
+    }
+
+    function copyResult() {
+      const text = document.getElementById("output").innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("복사되었습니다!");
+      });
+    }
+
+    function changeLang() {
+      const lang = document.getElementById("lang").value;
+      const placeholders = {
+        ko: {
+          char: "문자 입력",
+          count: "갯수 입력",
+          generate: "결합",
+          copy: "복사",
+        },
+        en: {
+          char: "Enter character",
+          count: "Enter count",
+          generate: "Generate",
+          copy: "Copy",
+        }
+      };
+      document.getElementById("char").placeholder = placeholders[lang].char;
+      document.getElementById("count").placeholder = placeholders[lang].count;
+      document.querySelector("button[onclick='generate()']").innerText = placeholders[lang].generate;
+      document.querySelector("button[onclick='copyResult()']").innerText = placeholders[lang].copy;
+    }
+  </script>
+</body>
+</html>
